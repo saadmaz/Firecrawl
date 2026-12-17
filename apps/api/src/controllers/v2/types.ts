@@ -2130,6 +2130,8 @@ export type TeamFlags = {
   exchangeRetrieve?: boolean;
   alexandriaAutoTools?: boolean;
   alexandriaToolFusion?: boolean;
+  // Search skips highlights entirely, including their index lookups.
+  skipSearchHighlights?: boolean;
   ignoreRobots?: "disabled" | "allowed" | "forced";
   customRobotsAgent?: "disabled" | "allowed";
   threatProtection?: "disabled" | "allowed" | "forced";
@@ -2964,11 +2966,15 @@ export type SearchFeedbackResponse =
 // Generic Endpoint Feedback
 // =============================================
 
+// "interact" takes the scrape job id the session was opened on, "browser" the
+// browser session id.
 const endpointFeedbackEndpointSchema = z.enum([
   "search",
   "scrape",
   "parse",
   "map",
+  "interact",
+  "browser",
 ]);
 
 export type EndpointFeedbackEndpoint = z.infer<
@@ -3075,6 +3081,8 @@ export type EndpointFeedbackResponse =
       success: true;
       feedbackId: string;
       creditsRefunded: number;
+      /** Alexandria only: states the refund, or why there was none. */
+      message?: string;
       alreadySubmitted?: boolean;
       dailyCapReached?: boolean;
       websiteCapReached?: boolean;
